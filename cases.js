@@ -292,3 +292,13 @@ const CASES=[
  rule:'Never accept haematoma from a deep mass until the enhancing part has been sampled.',
  credit:'Nishida Y, Kobayashi E, Kubota D, Setsu N, Ogura K, Tanzawa Y, Nakatani F, Kato Y, Chuman H, Kawai A. Chronic expanding hematoma with a significantly high fluorodeoxyglucose uptake on 18F-fluorodeoxyglucose positron emission tomography, mimicking a malignant soft tissue tumor: a case report. J Med Case Rep 2014;8:349.',doi:'10.1186/1752-1947-8-349',changes:'Figure 1 was split into two panels, enlarged and converted to greyscale'}
 ];
+
+// One sentence per unit for the start page
+const UNITS=[
+['1.1','What each MRI image can tell you about a soft tissue mass: fat, water, iron and blood supply.'],
+['1.2','How far age and place in the bone narrow the list before you look at anything else.'],
+['1.3','What the edge of a lesion says about its speed, and why aggressive does not mean malignant.'],
+['1.4','How bone, cartilage and fibrous tissue look when the lesion makes them.'],
+['1.5','How the surface of the bone reacts, and when a small cause makes a big reaction.'],
+['1.6','Clues that separate benign masses from sarcomas, and where imaging misleads.']
+];

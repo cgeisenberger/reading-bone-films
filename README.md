@@ -1,6 +1,6 @@
-# Reading bone films
+# Radiology for bone and soft tissue pathologists
 
-Radiology for pathologists: a case-based learning module on bone and soft tissue lesions. Look at the images, describe them, commit to a diagnosis, then compare your reading with the published case.
+A case-based learning module: https://cgeisenberger.github.io/reading-bone-films/ Look at the images, describe them, commit to a diagnosis, then compare your reading with the published case.
 
 **Status:** draft of Tier 1 (18 cases). For education only, not for diagnosis. No radiologist has reviewed the module, and the paragraphs on biopsies still await a check by a pathologist.
 
@@ -9,7 +9,10 @@ Radiology for pathologists: a case-based learning module on bone and soft tissue
 A static site without a build step. Open `index.html` through any web server.
 
 - `cases.js`: the content, one entry per case
+- `glossary.js`: the radiology terms explained on hover, focus or tap
 - `index.html`: layout and logic
+- `primer.html`: one-page introduction, also lists all terms
+- `impressum.html`, `privacy.html`: legal notice and privacy
 - `*.jpg`: the images, stored here so that the site does not depend on publisher websites
 - `fonts/`: Archivo and Source Sans 3
 

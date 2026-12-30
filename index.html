@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Reading bone films</title>
-<meta name="claude:search" content="An interactive radiology teaching module for pathologists. The reader picks one of several cases from a wall of bone radiographs and MRI images, describes the film, ranks up to three diagnoses, sets a confidence level, then reveals the diagnosis and compares answers. Black film viewer beside a white question column with red buttons. Also known as a case-based quiz or teaching file.">
+<title>Radiology for bone and soft tissue pathologists</title>
+<meta name="description" content="Case-based radiology for pathologists: 18 bone and soft tissue lesions on radiographs, CT and MRI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5'/%3E%3Cpath d='M12 3v26M20 3v26' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='16' cy='17' r='4' fill='%23ff8a7d'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -59,7 +60,12 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-si
 .grid{display:grid;gap:26px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));max-width:1240px}
 .grid a{color:inherit;text-decoration:none;display:block}.grid .im{height:300px;overflow:hidden;background:#111;border-radius:3px}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}.grid a:hover img{opacity:.82}
-.grid h2{font-size:20px;margin-top:12px}.grid p{margin:5px 0 0;font-size:15px;color:#bdb5b1}.grid .done{color:#86d3a8}
+.grid h3{font-size:20px;margin:12px 0 0}.grid p{margin:5px 0 0;font-size:15px;color:#bdb5b1}.grid .done{color:#86d3a8}
+.wall a:not(.grid a){color:#ff8a7d}.u{border-top:1px solid #3b3634;padding-top:22px;margin-top:40px;max-width:1240px}.u h2{font-size:26px}.u>p{color:#d2cbc7;margin:8px 0 4px}.u .prog{font-size:15px;color:#bdb5b1;margin:0 0 18px}.u .prog.all{color:#86d3a8}
+#title:focus{outline:none}
+.term{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:2px}.opts .term{cursor:pointer}
+#tip{position:fixed;z-index:9;max-width:min(320px,calc(100vw - 24px));background:light-dark(#191716,#f1eeec);color:light-dark(#fff,#191716);font-size:15px;line-height:1.4;padding:10px 13px;border-radius:4px}#tip b{display:block;margin-bottom:2px}
+@media(min-width:760px){.u .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.u .grid .im{height:clamp(300px,30vw,400px)}}
 .wall footer{border-color:#3b3634;color:#bdb5b1;max-width:760px}.wall :focus-visible{outline-color:#ff8a7d}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;margin:-12px 0 6px}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.end a{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;font-weight:600}.end .go{margin:0;color:var(--on)}
@@ -69,9 +75,9 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-si
 </head>
 <body>
 <div class="wall" id="home">
-  <div class="hd"><h1>Reading bone films</h1><p>Radiology for pathologists. Look at the images, describe them, commit to a diagnosis, then see how it turned out. About ten minutes a case.</p></div>
-  <div class="grid" id="grid"></div>
-  <footer><p>Tier 1 draft with 18 cases. For education only, not for diagnosis. No radiologist has reviewed this module, and the paragraphs on biopsies still await a check by a pathologist. Imaging findings are taken from the cited open-access articles, and each case names its source. Your answers stay in this browser. <a href="privacy.html">Privacy</a></p></footer>
+  <div class="hd"><h1>Radiology for bone and soft tissue pathologists</h1><p>Look at the images, describe them, commit to a diagnosis, then see how it turned out.</p><p>New to radiographs and MRI? <a href="primer.html">Read the primer first</a>. In the cases, terms with a dotted underline are explained when you point at them or tap them.</p></div>
+  <div id="grid"></div>
+  <footer><p>Tier 1 draft with 18 cases. For education only, not for diagnosis. No radiologist has reviewed this module, and the paragraphs on biopsies still await a check by a pathologist. Imaging findings are taken from the cited open-access articles, and each case names its source. Your answers stay in this browser. </p><p><a href="primer.html">Primer</a> · <a href="impressum.html">Legal notice (Impressum)</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/cgeisenberger/reading-bone-films/issues">Report an error</a></p></footer>
 </div>
 <main id="case" hidden>
 <div class="film"><div class="in">
@@ -91,6 +97,8 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-si
   <footer id="credit"></footer>
 </div>
 </main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="glossary.js"></script>
 <script src="cases.js"></script>
 <script>
 {
@@ -98,8 +106,30 @@ const $=i=>document.getElementById(i),low=x=>/^.[A-Z0-9]/.test(x)?x:x[0].toLower
 const fresh=()=>({d:{},call:null,dx:[],conf:null,open:false});
 const load=c=>{try{const v=JSON.parse(localStorage.getItem(c.key));if(v&&v.d&&Array.isArray(v.dx))return{...fresh(),...v}}catch(e){}return fresh()};
 let C=null,s=null,n=0;
+// Glossary: underline the first use of each term inside el, then explain it on hover, focus or tap
+const RX=new RegExp('(?<![\\w-])(?:'+TERMS.map(t=>'('+t[2]+')').join('|')+')(?![\\w-])','gi');
+function mark(el){
+ const seen=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('a,.term,.note,button.plain')?2:1}),ns=[];
+ while(w.nextNode())ns.push(w.currentNode);
+ for(const t of ns){const s=t.data,f=document.createDocumentFragment();let p=0,hit=false;
+  for(const m of s.matchAll(RX)){const k=m.slice(1).findIndex(x=>x!==undefined);if(seen.has(k))continue;seen.add(k);hit=true;
+   f.append(s.slice(p,m.index));const e=document.createElement('span');e.className='term';e.dataset.t=k;e.textContent=m[0];
+   if(!t.parentElement.closest('button')){e.tabIndex=0;e.setAttribute('role','button')}
+   f.append(e);p=m.index+m[0].length}
+  if(hit){f.append(s.slice(p));t.replaceWith(f)}}
+}
+let tt=0,on=null;
+function show(e){clearTimeout(tt);if(on)on.removeAttribute('aria-describedby');on=e;const t=TERMS[e.dataset.t],p=$('tip');p.innerHTML=`<b>${t[1]}</b>${t[3]}`;p.hidden=false;e.setAttribute('aria-describedby','tip');
+ const r=e.getClientRects()[0],w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(12,Math.min(r.left,document.documentElement.clientWidth-w-12))+'px';p.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px'}
+function hide(){clearTimeout(tt);$('tip').hidden=true;if(on)on.removeAttribute('aria-describedby');on=null}
+const later=()=>{clearTimeout(tt);tt=setTimeout(hide,150)};
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest('.term');if(t)show(t);else if(e.target.closest('#tip'))clearTimeout(tt);else if(on)later()});
+document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const t=e.target.matches('.term')?e.target:e.target.closest('.opts button')?.querySelector('.term');if(t)show(t);else hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();else if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.term')){e.preventDefault();show(e.target)}});
+addEventListener('scroll',()=>{if(on)hide()},{passive:true,capture:true});
+let touch=false;document.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'},true);
 const group=(id,q,o,on,note)=>`<fieldset><legend>${q}</legend>${note?`<p class="note">${note}</p>`:''}<div class="opts">${o.map((x,i)=>`<button type="button" id="${id}-${i}" data-g="${id}" data-i="${i}" aria-pressed="${on(i)}">${id==='dx'&&s.dx.includes(i)?`<b>${s.dx.indexOf(i)+1}</b>`:''}${x}</button>`).join('')}</div></fieldset>`;
-function film(k){n=k;const f=C.films[k];Object.assign($('img'),{src:f.src,width:f.w,height:f.h,alt:f.alt});$('cap').textContent=f.cap;tabs();if($('view').classList.contains('big'))centre()}
+function film(k){n=k;const f=C.films[k];Object.assign($('img'),{src:f.src,width:f.w,height:f.h,alt:f.alt});$('cap').textContent=f.cap;mark($('cap'));tabs();if($('view').classList.contains('big'))centre()}
 function tabs(){const v=C.films.filter(f=>s.open||!f.after);$('tabs').innerHTML=v.length<2?'':v.map(f=>{const k=C.films.indexOf(f);return`<button id="film-${k}" data-film="${k}" aria-pressed="${k===n}">${f.b}</button>`}).join('')}
 function centre(){const v=$('view'),f=C.films[n];v.scrollLeft=f.f[0]*927-v.clientWidth/2;v.scrollTop=f.f[1]*927*f.h/f.w-v.clientHeight/2}
 function draw(){
@@ -111,6 +141,7 @@ function draw(){
  $('left').textContent=s.open?'Your answers are locked. Start again at the end of the case to change them.':miss?`${miss} ${miss===1?'answer':'answers'} still to give.`:'Ready. Your answers lock when you reveal.';
  if(s.open)document.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
  $('answer').hidden=!s.open;if(s.open)answer();tabs();
+ document.querySelectorAll('#desc fieldset,#commit fieldset').forEach(mark);
  if(id&&$(id))$(id).focus({preventScroll:true});
  try{localStorage.setItem(C.key,JSON.stringify(s))}catch(e){}
 }
@@ -122,22 +153,30 @@ function answer(){
  <div><dt>Overall call</dt><dd>You: ${s.call?'non-aggressive':'aggressive'}.</dd><dd>${C.call[s.call]}</dd></div>
  <div><dt>Diagnosis</dt><dd><span class="${r<0?'n':'y'}">${r<0?'Not in your list':r?`Your choice number ${r+1}`:'Your first choice'}.</span> Confidence in your first choice: ${['low','medium','high'][s.conf]}.</dd>${near?`<dd>${C.dx[C.near]} first is a reasonable reading. The film alone cannot settle it.</dd>`:r!==0&&s.conf===2?'<dd>You were highly confident in another diagnosis. Those are the cases most worth going back to.</dd>':''}</div></dl>
  ${C.parts.map(p=>`<h3>${p[0]}</h3><div class="part">${p[1]}</div>`).join('')}
- <h3>If a biopsy had reached you</h3><div class="part"><p>${C.biopsy} <span class="note">(${C.bsrc||'General pathology knowledge, not taken from the article.'})</span></p></div>
+ <h3>If a biopsy had reached you</h3><div class="part"><p>${C.biopsy} <span class="note">(${C.bsrc||'General pathology knowledge, not taken from the article.'} Not yet checked by a pathologist.)</span></p></div>
  <h3>Take-home rule</h3><p class="rule">${C.rule}</p>
  <div class="end"><a class="go" href="#${next.id}">Next case</a><button class="plain" id="again">Start again</button></div>`;
+ document.querySelectorAll('#answer .how p,#answer dl>div,#answer .part,#answer .rule').forEach(mark);
 }
-function route(){
+function wall(){
+ $('grid').innerHTML=UNITS.map(u=>{const cs=CASES.filter(c=>c.unit.startsWith('Unit '+u[0]+':')),d=cs.filter(c=>load(c).open).length;
+ return`<section class="u"><h2>${cs[0].unit}</h2><p>${u[1]}</p><p class="prog${d===cs.length?' all':''}">${d} of ${cs.length} done</p><div class="grid">${cs.map(x=>`<a href="#${x.id}"><div class="im"><img src="${x.films[0].src}" alt="" loading="lazy" style="object-position:${x.films[0].f[0]*100}% ${x.films[0].f[1]*100}%"></div><h3>${x.title}</h3>${load(x).open?'<p class="done">Completed</p>':''}</a>`).join('')}</div></section>`}).join('');
+}
+function route(){hide();
  const c=CASES.find(x=>'#'+x.id===location.hash);
  $('home').hidden=!!c;$('case').hidden=!c;
- if(!c){C=null;document.title='Reading bone films';$('grid').innerHTML=CASES.map(x=>`<a href="#${x.id}"><div class="im"><img src="${x.films[0].src}" alt="" style="object-position:${x.films[0].f[0]*100}% ${x.films[0].f[1]*100}%"></div><h2>${x.title}</h2><p>${x.unit}</p>${load(x).open?'<p class="done">Completed</p>':''}</a>`).join('');scrollTo(0,0);return}
+ if(!c){C=null;document.title='Radiology for bone and soft tissue pathologists';wall();scrollTo(0,0);return}
  C=c;s=load(c);document.title=c.title;
- $('unit').textContent=c.unit;$('title').textContent=c.title;$('request').innerHTML=c.request.map(p=>`<p>${p}</p>`).join('');
- $('credit').innerHTML=`<p>Images and case: ${c.credit} <a href="https://doi.org/${c.doi}">doi.org/${c.doi}</a>. Licensed under <a href="https://creativecommons.org/licenses/by/${c.lic||'4.0'}/">CC BY ${c.lic||'4.0'}</a>. Changes: ${c.changes}.</p><p>For education only, not for diagnosis. No radiologist has reviewed this page. Imaging findings are taken from the cited article.</p>`;
+ $('unit').textContent=c.unit;$('title').textContent=c.title;$('request').innerHTML=c.request.map(p=>`<p>${p}</p>`).join('');mark($('request'));
+ $('credit').innerHTML=`<p>Images and case: ${c.credit} <a href="https://doi.org/${c.doi}">doi.org/${c.doi}</a>. Licensed under <a href="https://creativecommons.org/licenses/by/${c.lic||'4.0'}/">CC BY ${c.lic||'4.0'}</a>. Changes: ${c.changes}.</p><p>For education only, not for diagnosis. No radiologist has reviewed this page, and the paragraph on the biopsy still awaits a check by a pathologist. Imaging findings are taken from the cited article.</p><p><a href="primer.html">Primer</a> · <a href="impressum.html">Legal notice (Impressum)</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/cgeisenberger/reading-bone-films/issues">Report an error</a></p>`;
  $('view').classList.remove('big');$('zoom').textContent='Enlarge';$('zoom').setAttribute('aria-pressed',false);
  film(0);draw();scrollTo(0,0);$('title').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||!C)return;
+ const te=e.target.closest('.term'),b=e.target.closest('button');
+ if(te&&!b){show(te);return}
+ if(touch)hide();
+ if(!b||!C)return;
  if(b.dataset.film){film(+b.dataset.film);if(b.closest('#answer')&&innerWidth<900)$('view').scrollIntoView();return}
  if(b.id==='again'){s=fresh();film(0);draw();scrollTo(0,0);return}
  if(b.id==='reveal'){s.open=true;draw();$('answer').focus({preventScroll:true});$('answer').scrollIntoView();return}
@@ -146,6 +185,7 @@ document.addEventListener('click',e=>{
  if(g==='dx'){if(s.dx.includes(i))s.dx=s.dx.filter(x=>x!==i);else if(s.dx.length<3)s.dx.push(i)}
  else if(g==='call'||g==='conf')s[g]=i;else s.d[g]=i;
  draw();
+ if(touch){const t=$(g+'-'+i)?.querySelector('.term');if(t)show(t)}
 });
 addEventListener('hashchange',route);route();
 }
